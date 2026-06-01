@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer Guide — HuntingThreats Triage Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--bg2:#0d1117;--card:#141824;--hover:#1a2030;--accent:#00d4ff;--green:#00ff88;--text:#e8eaf0;--muted:#8892a4;--border:#1e2535;--critical:#ff4444;--high:#ff8c00;--medium:#ffd700;--low:#00ff88;--sidebar-w:260px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.7;display:flex;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sidebar-logo{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-shield{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--green));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.logo-text{font-size:.95rem;font-weight:800}.logo-text em{font-style:normal;color:var(--accent)}
+.sidebar-label{padding:12px 16px 5px;font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.sidebar nav a{display:block;padding:6px 16px;font-size:.8rem;color:var(--muted);border-left:2px solid transparent;transition:.15s}
+.sidebar nav a:hover,.sidebar nav a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,255,.05);text-decoration:none}
+.sidebar-footer{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);font-size:.71rem;color:var(--muted)}
+.main{margin-left:var(--sidebar-w);flex:1;padding:40px 48px;max-width:960px}
+.doc-header{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.doc-badge{display:inline-block;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--green);padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}
+.doc-header h1{font-size:2rem;font-weight:800;letter-spacing:-.5px;margin-bottom:8px}.doc-header h1 span{color:var(--accent)}
+.doc-header p{color:var(--muted);font-size:.9rem}
+.doc-meta{display:flex;gap:20px;margin-top:12px;flex-wrap:wrap}
+.doc-meta span{font-size:.78rem;color:var(--muted)}
+.section{margin-bottom:48px}
+.section h2{font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.section h2 .num{background:var(--accent);color:#000;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:4px}
+.section h3{font-size:.95rem;font-weight:600;color:var(--text);margin:20px 0 8px}
+.section p{margin-bottom:12px;color:var(--muted);font-size:.88rem}
+.section ul{margin:0 0 12px 20px;color:var(--muted);font-size:.88rem}
+.section ul li{margin-bottom:4px}
+pre{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto;margin:10px 0;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.6;color:#a8b4c8;position:relative}
+.code-label{font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+code{font-family:'JetBrains Mono',monospace;background:var(--bg2);border:1px solid var(--border);padding:2px 6px;border-radius:4px;font-size:.83em;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:10px 0;background:var(--card);border-radius:8px;overflow:hidden;font-size:.84rem}
+th{background:var(--hover);color:var(--muted);padding:9px 14px;text-align:left;font-size:.71rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:8px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+td code{font-size:.78rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700}
+.badge-ok{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--low)}
+.badge-warning{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:var(--medium)}
+.badge-critical{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);color:var(--critical)}
+.badge-unknown{background:rgba(136,146,164,.1);border:1px solid rgba(136,146,164,.3);color:var(--muted)}
+.alert{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:.84rem;display:flex;gap:10px;align-items:flex-start}
+.alert-warn{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.25);color:var(--text)}
+.alert-info{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.25);color:var(--text)}
+.alert-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.checklist{list-style:none;margin:0 0 12px 0}
+.checklist li{padding:5px 0;font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(30,37,53,.5)}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:'[ ]';color:var(--accent);font-size:.8rem;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.faq{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:10px 0}
+.faq-q{padding:12px 16px;background:var(--hover);font-size:.86rem;font-weight:600;color:var(--text);border-bottom:1px solid var(--border)}
+.faq-a{padding:12px 16px;font-size:.84rem;color:var(--muted)}
+.gate-flow{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:2;color:#a8b4c8}
+.gate-flow .gate-pass{color:var(--green)}
+.gate-flow .gate-filter{color:var(--critical)}
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+@media(max-width:700px){.arch-grid{grid-template-columns:1fr}}
+.arch-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.arch-card h4{font-size:.84rem;font-weight:700;color:var(--accent);margin-bottom:6px}
+.arch-card p{font-size:.8rem;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-shield">&#x1F6E1;</div>
+    <div class="logo-text">Hunting<em>Threats</em></div>
+  </div>
+  <div class="sidebar-label">Dokumentation</div>
+  <nav>
+    <a href="arc42.html">Arc42 Architektur</a>
+    <a href="uml.html">UML Diagramme</a>
+    <a href="developer-guide.html" class="active">Developer Guide</a>
+    <a href="USER_GUIDE.html">User Guide</a>
+  </nav>
+  <div class="sidebar-label">Inhalt</div>
+  <nav>
+    <a href="#voraussetzungen">1 Voraussetzungen</a>
+    <a href="#setup">2 Setup</a>
+    <a href="#struktur">3 Projektstruktur</a>
+    <a href="#workflow">4 Dev-Workflow</a>
+    <a href="#tests">5 Tests</a>
+    <a href="#cli">6 CLI-Referenz</a>
+    <a href="#web-gui">7 Web-GUI</a>
+    <a href="#neuer-check">8 Neuer Security Check</a>
+    <a href="#hunt-pack">9 Hunt Pack schreiben</a>
+    <a href="#bewertung">10 Bewertungsschema</a>
+    <a href="#powershell">11 PowerShell-Regeln</a>
+    <a href="#datenschutz">12 Datenschutz</a>
+    <a href="#cve-klassifizierung">13 CVE-Klassifizierung</a>
+    <a href="#architektur">14 Architektur-Entscheidungen</a>
+    <a href="#troubleshooting">15 Troubleshooting</a>
+  </nav>
+  <div class="sidebar-footer">v0.7.1-dev &bull; 1770 Tests &bull; 2026-05-27</div>
+</aside>
+
+<main class="main">
+  <div class="doc-header">
+    <div class="doc-badge">Developer Guide</div>
+    <h1>HuntingThreats <span>Triage Tool</span></h1>
+    <p>Neuentwickler sind in unter 30 Minuten startklar.</p>
+    <div class="doc-meta">
+      <span>Stand: 2026-05-27</span>
+      <span>Version: v0.7.1-dev</span>
+      <span>Web-GUI G1&ndash;G11 &bull; Hunt Engine H1&ndash;H6+S1/S2 &bull; NetworkFlow N1&ndash;N11 &bull; SQLite DB-1</span>
+      <span>1711 Tests &bull; 100% gr&#252;n</span>
+    </div>
+  </div>
+
+  <!-- 1 VORAUSSETZUNGEN -->
+  <section class="section" id="voraussetzungen">
+    <h2><span class="num">1</span> Voraussetzungen</h2>
+    <table>
+      <tr><th>Anforderung</th><th>Version</th></tr>
+      <tr><td>Python</td><td>3.9+</td></tr>
+      <tr><td>pip</td><td>aktuell</td></tr>
+      <tr><td>Windows 10/11</td><td>f&#252;r vollst&#228;ndige Checks</td></tr>
+      <tr><td>PowerShell</td><td>5.1+ (vorinstalliert auf Windows)</td></tr>
+    </table>
+  </section>
+
+  <!-- 2 SETUP -->
+  <section class="section" id="setup">
+    <h2><span class="num">2</span> Setup</h2>
+    <pre># 1. Repository klonen
+git clone https://github.com/cerberus8484/huntinghtreats.git
+cd huntinghtreats/triagetool
+
+# 2. Laufzeit-Abh&#228;ngigkeiten
+pip install requests psutil jinja2
+
+# 3. Dev-Abh&#228;ngigkeiten (Linting)
+pip install -r requirements-dev.txt
+
+# 4. Tool starten
+python triage_launcher.py
+# oder direkt:
+python triage.py --security-only
+
+# 5. Web-GUI starten
+pip install flask
+python web_app.py
+# &#8594; http://127.0.0.1:5000</pre>
+  </section>
+
+  <!-- 3 PROJEKTSTRUKTUR -->
+  <section class="section" id="struktur">
+    <h2><span class="num">3</span> Projektstruktur</h2>
+    <pre>triagetool/
+&#x251C;&#x2500;&#x2500; triage.py               # Hauptorchestrator &#8212; CVE-Scan, Klassifizierung, Report, Patch
+&#x251C;&#x2500;&#x2500; findings.py             # Triage Findings Engine &#8212; Korrelation, Evidence-Modell
+&#x251C;&#x2500;&#x2500; security_checks.py      # Home Security Checks (lokal, Windows)
+&#x251C;&#x2500;&#x2500; breach_check.py         # E-Mail-Datenleck-Check (BREACH_PROVIDER="disabled")
+&#x251C;&#x2500;&#x2500; report_renderer.py      # Template-Renderer &#8212; Jinja2 HTML-Rendering
+&#x251C;&#x2500;&#x2500; web_app.py              # Flask Web-App &#8212; Dashboard, Scan-Routen, Report-Viewer
+&#x251C;&#x2500;&#x2500; web_scan_store.py       # SQLite-Persistenz &mdash; data/scans.db, ACID, WAL, max 50 Scans (DB-1)
+&#x251C;&#x2500;&#x2500; score.py                # calculate_triage_attention_score() &#8212; Pr&#252;fbedarf-Formel
+&#x251C;&#x2500;&#x2500; triage_launcher.py      # Interaktives Terminal-Men&#252; (ANSI-Farben)
+&#x251C;&#x2500;&#x2500; Triage starten.bat      # Doppelklick-Starter f&#252;r Windows
+&#x251C;&#x2500;&#x2500; requirements.txt        # requests, psutil, jinja2, flask
+&#x251C;&#x2500;&#x2500; collectors/
+&#x2502;   &#x251C;&#x2500;&#x2500; __init__.py
+&#x2502;   &#x2514;&#x2500;&#x2500; base_collector.py   # H1: CollectedArtifact (frozen dataclass) + BaseCollector ABC
+&#x251C;&#x2500;&#x2500; hunting/
+&#x2502;   &#x251C;&#x2500;&#x2500; __init__.py
+&#x2502;   &#x251C;&#x2500;&#x2500; base_hunt.py        # H1: BaseHunt ABC &#8212; hunt(artifacts) -&gt; list[Finding]
+&#x2502;   &#x251C;&#x2500;&#x2500; artifact_adapters.py # H2: security/network/cve &#8594; CollectedArtifact[]
+&#x2502;   &#x251C;&#x2500;&#x2500; remote_access_hunt.py # H3: RemoteAccessHunt &#8212; 2 Regeln
+&#x2502;   &#x251C;&#x2500;&#x2500; engine.py           # H4: HuntEngine &#8212; run()/run_artifacts() Orchestrator
+&#x2502;   &#x251C;&#x2500;&#x2500; default_engine.py   # H5: build_default_hunt_engine() + run_default_hunts_safe()
+&#x2502;   &#x2514;&#x2500;&#x2500; cve_network_hunt.py # H6: SuspiciousCveNetworkHunt &#8212; CVE + Netzwerk-Korrelation
+&#x251C;&#x2500;&#x2500; templates/
+&#x2502;   &#x251C;&#x2500;&#x2500; report.html         # Jinja2-Template &#8212; embedded + standalone Report
+&#x2502;   &#x251C;&#x2500;&#x2500; app_report.html     # App-Shell mit eingebettetem Report
+&#x2502;   &#x251C;&#x2500;&#x2500; dashboard.html      # SOC-Dashboard &#8212; Triage Attention Score, Recent Findings
+&#x2502;   &#x251C;&#x2500;&#x2500; triage_run.html     # Triage Run Workflow &#8212; Stepper, Modul-Auswahl
+&#x2502;   &#x251C;&#x2500;&#x2500; findings.html       # Findings-Seite &#8212; Triage + Hunt Engine (G5)
+&#x2502;   &#x251C;&#x2500;&#x2500; cve_review.html     # CVE Review &#8212; CVSS-Distribution, Handlungsbedarf (G6)
+&#x2502;   &#x2514;&#x2500;&#x2500; reports_hub.html    # Reports &amp; Hunt Packs Hub
+&#x251C;&#x2500;&#x2500; static/
+&#x2502;   &#x2514;&#x2500;&#x2500; style.css           # Design-Tokens: Finding, Evidence, Severity, Confidence
+&#x251C;&#x2500;&#x2500; data/
+&#x2502;   &#x251C;&#x2500;&#x2500; scans.db            # SQLite Scan Store &mdash; bis zu 50 Scans (in .gitignore)
+&#x2502;   &#x2514;&#x2500;&#x2500; config.json         # Lokale Settings-Persistenz (in .gitignore)
+&#x251C;&#x2500;&#x2500; docs/
+&#x2502;   &#x251C;&#x2500;&#x2500; arc42.md + .html    # Architekturdokumentation
+&#x2502;   &#x251C;&#x2500;&#x2500; uml.md + .html      # UML-Diagramme (PlantUML + Mermaid)
+&#x2502;   &#x251C;&#x2500;&#x2500; developer-guide.md + .html  # diese Datei
+&#x2502;   &#x2514;&#x2500;&#x2500; USER_GUIDE.md + .html       # Nutzeranleitung
+&#x2514;&#x2500;&#x2500; tests/
+    &#x251C;&#x2500;&#x2500; test_triage.py               # CVE, Report, Findings, Rendering
+    &#x251C;&#x2500;&#x2500; test_security_checks.py      # security_checks.py
+    &#x251C;&#x2500;&#x2500; test_breach_check.py         # breach_check.py
+    &#x251C;&#x2500;&#x2500; test_findings.py             # findings.py
+    &#x251C;&#x2500;&#x2500; test_report_renderer.py      # report_renderer.py
+    &#x251C;&#x2500;&#x2500; test_web_app.py              # Dashboard, Findings, CVE, Score
+    &#x251C;&#x2500;&#x2500; test_web_scan_store.py       # web_scan_store (G3a + JSON-Persistenz)
+    &#x251C;&#x2500;&#x2500; test_score.py                # calculate_triage_attention_score (15 Tests)
+    &#x251C;&#x2500;&#x2500; test_hunt_skeleton.py        # H1: CollectedArtifact + BaseCollector + BaseHunt
+    &#x251C;&#x2500;&#x2500; test_artifact_adapters.py    # H2: Artifact Adapter (security/network/cve)
+    &#x251C;&#x2500;&#x2500; test_remote_access_hunt.py   # H3: RemoteAccessHunt (2 Regeln, 29 Tests)
+    &#x251C;&#x2500;&#x2500; test_hunt_engine_orchestrator.py  # H4: HuntEngine (18 Tests)
+    &#x251C;&#x2500;&#x2500; test_default_hunt_engine.py      # H5: Factory + Safe Runner (15 Tests)
+    &#x2514;&#x2500;&#x2500; test_cve_network_hunt.py         # H6: SuspiciousCveNetworkHunt (26 Tests)</pre>
+  </section>
+
+  <!-- 4 DEV-WORKFLOW -->
+  <section class="section" id="workflow">
+    <h2><span class="num">4</span> Dev-Workflow &mdash; Pflicht vor Commit</h2>
+    <pre># 1. Tests (muss gr&#252;n sein)
+python -m unittest tests/test_triage.py tests/test_security_checks.py
+
+# 2. Harter Lint (muss sauber sein)
+python -m ruff check .
+
+# 3. Optionaler Warnlauf (zeigt Baustellen, blockiert nie)
+python -m ruff check . --select ANN,D,S,C90,PL,TRY --exit-zero</pre>
+    <p>Ruff-Konfiguration: <code>pyproject.toml</code> &mdash; harte Regeln: E,F,W,I,B; ignoriert: E501 (HTML), E701 (Lookup-Stil).</p>
+  </section>
+
+  <!-- 5 TESTS -->
+  <section class="section" id="tests">
+    <h2><span class="num">5</span> Tests ausf&#252;hren</h2>
+    <pre># Alle 1195 Tests auf einmal
+python -m unittest discover -s tests -v
+
+# Einzelne Bereiche
+python -m unittest tests/test_triage.py -v
+python -m unittest tests/test_security_checks.py -v
+python -m unittest tests/test_findings.py -v
+python -m unittest tests/test_web_app.py -v
+python -m unittest tests/test_score.py -v
+
+# Hunt Engine Tests
+python -m unittest tests/test_hunt_skeleton.py -v
+python -m unittest tests/test_artifact_adapters.py -v
+python -m unittest tests/test_remote_access_hunt.py -v
+python -m unittest tests/test_hunt_engine_orchestrator.py -v
+python -m unittest tests/test_cve_network_hunt.py -v
+
+# Erwartetes Ergebnis: 1195 Tests, 100% gr&#252;n</pre>
+    <p>Kein Windows n&#246;tig &mdash; alle externen Aufrufe (PowerShell, Registry, Dateisystem) werden per Mock ersetzt.</p>
+
+    <h3>Test-Klassen &#220;bersicht</h3>
+    <table>
+      <tr><th>Test-Datei</th><th>Beschreibung</th></tr>
+      <tr><td><code>test_triage.py</code></td><td>CVE-Scan, Report-Rendering, Ampel, Update-Links</td></tr>
+      <tr><td><code>test_security_checks.py</code></td><td>Windows-Checks (Update, Defender, SMB, RDP, Hosts)</td></tr>
+      <tr><td><code>test_findings.py</code></td><td>Korrelations-Engine, Evidence-Modell, 6 Regeln</td></tr>
+      <tr><td><code>test_report_renderer.py</code></td><td>Jinja2-Rendering, embedded vs. standalone</td></tr>
+      <tr><td><code>test_web_app.py</code></td><td>Alle Flask-Routen, Dashboard, Findings, CVE, Score</td></tr>
+      <tr><td><code>test_web_scan_store.py</code></td><td>SQLite-Persistenz, 34 Tests, 4 Klassen, <code>_TempDbMixin</code> (DB-1)</td></tr>
+      <tr><td><code>test_score.py</code></td><td>Triage Attention Score Formel (15 Tests)</td></tr>
+      <tr><td><code>test_hunt_skeleton.py</code></td><td>H1: CollectedArtifact, BaseCollector, BaseHunt</td></tr>
+      <tr><td><code>test_artifact_adapters.py</code></td><td>H2: Normalisierung security/network/cve</td></tr>
+      <tr><td><code>test_remote_access_hunt.py</code></td><td>H3: RemoteAccessHunt (29 Tests)</td></tr>
+      <tr><td><code>test_hunt_engine_orchestrator.py</code></td><td>H4: HuntEngine (18 Tests)</td></tr>
+      <tr><td><code>test_default_hunt_engine.py</code></td><td>H5: Factory + Safe Runner (15 Tests)</td></tr>
+      <tr><td><code>test_cve_network_hunt.py</code></td><td>H6: SuspiciousCveNetworkHunt (26 Tests)</td></tr>
+    </table>
+  </section>
+
+  <!-- 6 CLI -->
+  <section class="section" id="cli">
+    <h2><span class="num">6</span> CLI-Referenz</h2>
+    <pre># Nur CVE-Scan (kein Netzwerk, kein Patch)
+python triage.py --no-network --no-patch
+
+# CVE-Scan + Patch-Vorschl&#228;ge
+python triage.py --no-network
+
+# Vollst&#228;ndiger Scan (CVE + Netzwerk + Patch)
+python triage.py
+
+# Nur lokale PC-Sicherheitschecks
+python triage.py --security-only
+
+# NVD-Cache leeren (erzwingt frische API-Abfragen)
+python triage.py --clear-cache
+
+# Report-Datei benennen
+python triage.py --output mein_report.html
+
+# Anonymisierten Upload aktivieren
+python triage.py --upload --api-key DEIN_KEY
+
+# Nur erste N Pakete scannen (schneller Test)
+python triage.py --max-packages 20</pre>
+  </section>
+
+  <!-- 7 WEB-GUI -->
+  <section class="section" id="web-gui">
+    <h2><span class="num">7</span> Web-GUI Entwicklung</h2>
+    <pre>pip install flask
+python web_app.py
+# &#8594; http://127.0.0.1:5000</pre>
+
+    <h3>Routen-&#220;bersicht</h3>
+    <table>
+      <tr><th>Route</th><th>Funktion</th><th>Template</th></tr>
+      <tr><td><code>GET /</code></td><td>Dashboard + Triage Attention Score</td><td>dashboard.html</td></tr>
+      <tr><td><code>GET /triage-run</code></td><td>Scan-Workflow Stepper</td><td>triage_run.html</td></tr>
+      <tr><td><code>GET /findings</code></td><td>Triage + Hunt Findings</td><td>findings.html</td></tr>
+      <tr><td><code>GET /cve-review</code></td><td>CVE-Review mit CVSS-Distribution</td><td>cve_review.html</td></tr>
+      <tr><td><code>GET /report</code></td><td>Reports &amp; Hunt Packs Hub</td><td>reports_hub.html</td></tr>
+      <tr><td><code>GET /report/latest</code></td><td>Letzter Scan in App-Shell</td><td>app_report.html</td></tr>
+      <tr><td><code>POST /scan/security-only</code></td><td>Security-Only Scan starten</td><td>app_report.html</td></tr>
+      <tr><td><code>GET /hunt-events</code></td><td>Hunt Events SOC View</td><td>hunt_events.html</td></tr>
+      <tr><td><code>GET /hunt-packs</code></td><td>Hunt Packs &Uuml;bersicht</td><td>hunt_packs.html</td></tr>
+      <tr><td><code>GET /scan-store</code></td><td>Scan-Store / Verlauf</td><td>scan_store.html</td></tr>
+      <tr><td><code>POST /scan/full</code></td><td>Vollscan (consent_network=true)</td><td>app_report.html</td></tr>
+      <tr><td><code>GET /health</code></td><td>Health-Check</td><td>&mdash;</td></tr>
+    </table>
+
+    <h3>Scan-Persistenz (SQLite &mdash; DB-1)</h3>
+    <p>Alle Web-Scans werden in <code>data/scans.db</code> (SQLite) gespeichert &mdash; ACID-Transaktionen + WAL-Modus, kein In-Memory-State, kein Datenverlust bei Neustart.</p>
+    <pre># web_scan_store.py &mdash; &ouml;ffentliche API (unver&auml;ndert gegen&uuml;ber JSON-Store)
+from web_scan_store import save_latest_scan, get_latest_scan, list_scans, get_scan, clear_latest_scan
+
+result = save_latest_scan(report_data, "full")
+# &#8594; INSERT INTO scans; FIFO-Trim auf _MAX_HISTORY=50; gibt ScanResult zur&uuml;ck
+
+latest = get_latest_scan()
+# &#8594; SELECT ... ORDER BY created_at DESC LIMIT 1; oder None
+
+scans = list_scans()
+# &#8594; Liste[ScanResult], neueste zuerst, max 50 Eintr&auml;ge
+
+scan = get_scan(scan_id)
+# &#8594; ScanResult | None
+
+clear_latest_scan()
+# &#8594; DELETE FROM scans (alle Eintr&auml;ge)</pre>
+    <p>Test-Isolation per <code>_TempDbMixin</code>: redirectiert <code>_DB_FILE</code> auf tempor&auml;re Datei, setzt <code>_db_initialized = False</code> vor jeder Testklasse.</p>
+
+    <h3>Triage Attention Score</h3>
+    <p>Transparente Prüfbedarf-Formel (0&ndash;100) &mdash; kein "System Risk Score":</p>
+    <pre>from score import calculate_triage_attention_score
+
+score = calculate_triage_attention_score(
+    summary={"actionable_cves": 3},
+    findings=[{"severity": "warning"}, ...],
+    hunt_findings=[{"severity": "warning"}],
+)
+# &#8594; int, 0&#8211;100
+
+# Formel:
+# Critical Findings  : min(count * 25, 50)
+# Warning Findings   : min(count * 10, 30)
+# Actionable CVEs    : min(count * 8,  20)
+# Hunt Findings      : min(count * 8,  16)
+# Gesamt             : min(sum, 100)</pre>
+
+    <h3>Report &mdash; embedded vs. standalone</h3>
+    <pre># Standalone (CLI): vollst&#228;ndiges HTML mit inline CSS
+html = render_report_html(report_data, show_back_link=False)
+
+# Embedded (Web-GUI): nur Body-Content, kein &lt;html&gt;&lt;head&gt;
+content = render_report_html(report_data, embedded=True)
+return render_template("app_report.html", report_content=content, scan_meta=result)</pre>
+
+    <h3>Web-GUI Sicherheitsprinzipien</h3>
+    <div class="alert alert-warn">
+      <div class="alert-icon">&#x26A0;</div>
+      <div>
+        <strong>Read-only:</strong> Keine Patch-Installation &#252;ber Browser. Patch-Aktionen sind ausschlie&#223;lich &#252;ber die CLI m&#246;glich und erfordern dort eine explizite Best&#228;tigung pro Paket.
+      </div>
+    </div>
+    <ul>
+      <li><strong>Consent Gate:</strong> POST /scan/full erfordert <code>consent_network=true</code></li>
+      <li><strong>Keine Fake-Daten:</strong> Alle Stats aus <code>get_latest_scan()</code> &mdash; leerer Zustand klar kenntlich</li>
+      <li><strong>score=None sicher:</strong> <code>(score or 0)</code> sch&#252;tzt vor NVD-Feldern ohne CVSS-Wert</li>
+      <li><strong>needs_review nicht alarmierend:</strong> Nur ged&#228;mpfte Darstellung, kein Alarm-Styling</li>
+    </ul>
+  </section>
+
+  <!-- 8 NEUER CHECK -->
+  <section class="section" id="neuer-check">
+    <h2><span class="num">8</span> Einen neuen Home Security Check hinzuf&#252;gen</h2>
+    <p>Alle Checks folgen einem festen Muster. Schritte am Beispiel eines "Firewall-Check":</p>
+
+    <h3>Schritt 1 &mdash; Funktion in <code>security_checks.py</code></h3>
+    <pre>def check_firewall_status() -&gt; dict:
+    ID    = "firewall"
+    TITLE = "Windows-Firewall"
+
+    if not _is_windows():
+        return _unknown(ID, TITLE, "Nur auf Windows verf&#252;gbar.")
+
+    out, ok = _run_powershell(
+        "(Get-NetFirewallProfile | Where-Object Enabled -eq True).Count"
+    )
+
+    if not ok or not out.strip().isdigit():
+        return _unknown(ID, TITLE)
+
+    active_profiles = int(out.strip())
+
+    if active_profiles &gt; 0:
+        return _make_check(
+            id=ID, title=TITLE, status="ok",
+            summary=f"Windows-Firewall ist aktiv ({active_profiles} Profile).",
+            details=[f"Aktive Profile: {active_profiles}"],
+            recommendation="Keine Aktion erforderlich.",
+        )
+    return _make_check(
+        id=ID, title=TITLE, status="critical",
+        summary="Windows-Firewall ist deaktiviert!",
+        details=["Kein aktives Firewall-Profil gefunden"],
+        recommendation=(
+            "Aktiviere die Firewall: Start &#8594; Einstellungen &#8594; "
+            "Windows-Sicherheit &#8594; Firewall &amp; Netzwerkschutz."
+        ),
+    )</pre>
+
+    <h3>Schritt 2 &mdash; In <code>run_home_security_checks()</code> eintragen</h3>
+    <pre>def run_home_security_checks() -&gt; list[dict]:
+    checks = [
+        check_windows_update_status,
+        check_antivirus_status,
+        check_smb_rdp_status,
+        check_hosts_file,
+        check_firewall_status,   # &#8592; neu
+    ]
+    return [check() for check in checks]</pre>
+
+    <h3>Schritt 3 &mdash; Tests schreiben (Pflicht: 4 F&#228;lle)</h3>
+    <pre>class TestCheckFirewallStatus(unittest.TestCase):
+
+    @patch("security_checks._is_windows", return_value=False)
+    def test_non_windows_returns_unknown(self, _):
+        result = sc.check_firewall_status()
+        self.assertEqual(result["status"], "unknown")
+
+    @patch("security_checks._is_windows", return_value=True)
+    @patch("security_checks._run_powershell", return_value=("3", True))
+    def test_active_firewall_is_ok(self, _, __):
+        result = sc.check_firewall_status()
+        self.assertEqual(result["status"], "ok")
+
+    @patch("security_checks._is_windows", return_value=True)
+    @patch("security_checks._run_powershell", return_value=("0", True))
+    def test_no_profiles_is_critical(self, _, __):
+        result = sc.check_firewall_status()
+        self.assertEqual(result["status"], "critical")
+
+    @patch("security_checks._is_windows", return_value=True)
+    @patch("security_checks._run_powershell", return_value=("", False))
+    def test_powershell_failure_returns_unknown(self, _, __):
+        result = sc.check_firewall_status()
+        self.assertEqual(result["status"], "unknown")</pre>
+
+    <h3>Schritt 4 &mdash; Tests gr&#252;n machen</h3>
+    <pre>python -m unittest tests/test_security_checks.py -v
+# Alle Tests m&#252;ssen gr&#252;n sein</pre>
+    <p>Der Check erscheint automatisch im HTML-Report unter "PC-Sicherheitschecks" &mdash; keine weiteren &#196;nderungen an <code>triage.py</code> oder dem Report n&#246;tig.</p>
+  </section>
+
+  <!-- 9 HUNT PACK -->
+  <section class="section" id="hunt-pack">
+    <h2><span class="num">9</span> Ein neues Hunt Pack schreiben</h2>
+    <p>Hunt Packs pr&#252;fen Hypothesen gegen normalisierte Artefakte. Sie kennen weder <code>triage.py</code> noch <code>security_checks.py</code> &mdash; nur <code>CollectedArtifact</code> und <code>Finding</code>.</p>
+
+    <h3>Schritt 1 &mdash; Klasse anlegen in <code>hunting/</code></h3>
+    <pre># hunting/my_new_hunt.py
+from __future__ import annotations
+from collectors.base_collector import CollectedArtifact
+from findings import Evidence, Finding
+from hunting.base_hunt import BaseHunt
+
+class MyNewHunt(BaseHunt):
+    def hunt(self, artifacts: list[CollectedArtifact]) -&gt; list[Finding]:
+        results: list[Finding] = []
+        for a in artifacts:
+            if a.artifact_type == "persistence_entry" and "mein_keyword" in a.value.lower():
+                results.append(Finding(
+                    finding_id="H-MNH-001",
+                    rule_id="my_hunt_rule",
+                    severity="warning",
+                    confidence="medium",
+                    category="my_category",
+                    title="Kurzer, klarer Titel",
+                    summary="Was wurde beobachtet. Kein Malware-Claim.",
+                    evidence=(Evidence(
+                        source=a.source, check_id=a.artifact_type,
+                        title=a.name, value=a.value, raw_ref=a.raw_ref,
+                    ),),
+                    recommendation="Was der Nutzer pr&#252;fen soll.",
+                ))
+        return results</pre>
+
+    <h3>Schritt 2 &mdash; In <code>build_default_hunt_engine()</code> registrieren</h3>
+    <pre># hunting/default_engine.py
+from hunting.my_new_hunt import MyNewHunt
+from hunting.remote_access_hunt import RemoteAccessHunt
+
+def build_default_hunt_engine() -&gt; HuntEngine:
+    return HuntEngine(hunts=[
+        RemoteAccessHunt(),
+        MyNewHunt(),   # &#8592; neu
+    ])</pre>
+    <p><code>run_default_hunts_safe()</code> ruft automatisch alle registrierten Hunts auf &mdash; kein weiterer Eingriff n&#246;tig. <code>HuntEngine</code>, <code>triage.py</code> und die GUI bleiben unangetastet.</p>
+
+    <h3>S2 &mdash; ScheduledTaskHunt (Referenzimplementierung)</h3>
+    <p>
+      <code>hunting/scheduled_task_hunt.py</code> &mdash; Regel: <code>hunt_suspicious_scheduled_task</code><br>
+      Baut auf S1 auf: <code>check_scheduled_tasks()</code> markiert suspicious Tasks mit <code>&#9888;</code> in den Detail-Zeilen.
+      <code>security_results_to_artifacts()</code> parst diese Zeilen zu <code>CollectedArtifact(artifact_type=&quot;scheduled_task&quot;)</code>.
+      <code>ScheduledTaskHunt.hunt()</code> erzeugt ein Finding pro eindeutigem TaskName (Dedup via <code>seen: set[str]</code>).
+    </p>
+    <table>
+      <tr><th>Feld</th><th>Wert</th></tr>
+      <tr><td>rule_id</td><td>hunt_suspicious_scheduled_task</td></tr>
+      <tr><td>severity</td><td>warning</td></tr>
+      <tr><td>confidence</td><td>medium</td></tr>
+      <tr><td>category</td><td>persistence</td></tr>
+      <tr><td>artifact_type</td><td>scheduled_task (singular)</td></tr>
+      <tr><td>Tests</td><td>26 Tests in <code>tests/test_scheduled_task_hunt.py</code></td></tr>
+    </table>
+
+    <h3>Regeln f&#252;r Hunt Packs</h3>
+    <table>
+      <tr><th>Regel</th><th>Begr&#252;ndung</th></tr>
+      <tr><td>Kein Systemcall</td><td>Hunt Packs lesen nur Artefakte, kein <code>subprocess</code>, kein Registry-Zugriff</td></tr>
+      <tr><td>Kein Malware-Claim</td><td>"pr&#252;fenswert" ist der st&#228;rkste zul&#228;ssige Ausdruck</td></tr>
+      <tr><td>Dedup</td><td>Mehrere gleichartige Artefakte &#8594; ein Finding (z.&#8239;B. via <code>seen: set[str]</code>)</td></tr>
+      <tr><td>Confidence korrekt</td><td><code>high</code> nur wenn Signal eindeutig, <code>medium</code> bei zwei Indikatoren, <code>low</code> bei schwachem Signal</td></tr>
+      <tr><td>Evidence vollst&#228;ndig</td><td>Jedes Finding braucht mind. ein Evidence mit <code>raw_ref</code></td></tr>
+    </table>
+  </section>
+
+  <!-- 10 BEWERTUNG -->
+  <section class="section" id="bewertung">
+    <h2><span class="num">10</span> Das Bewertungsschema</h2>
+    <p>Jeder Check gibt einen der vier Status zur&#252;ck:</p>
+    <table>
+      <tr><th>Status</th><th>Wann</th><th>Beispiel</th></tr>
+      <tr><td><span class="badge badge-ok">ok</span></td><td>Alles in Ordnung</td><td>Update vor 3 Tagen</td></tr>
+      <tr><td><span class="badge badge-warning">warning</span></td><td>Auff&#228;lligkeit, kein Notfall</td><td>Update vor 20 Tagen</td></tr>
+      <tr><td><span class="badge badge-critical">critical</span></td><td>Dringender Handlungsbedarf</td><td>SMBv1 aktiv</td></tr>
+      <tr><td><span class="badge badge-unknown">unknown</span></td><td>Nicht auslesbar</td><td>Kein Admin-Recht, kein Windows</td></tr>
+    </table>
+    <div class="alert alert-warn">
+      <div class="alert-icon">&#x26A0;</div>
+      <div>
+        Niemals <code>ok</code> wenn nur "nicht gepr&#252;ft werden konnte".<br>
+        Niemals "Malware gefunden" wenn nur ein verd&#228;chtiger Eintrag erkannt wurde.<br>
+        <code>unknown</code> ist besser als geraten.
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 POWERSHELL -->
+  <section class="section" id="powershell">
+    <h2><span class="num">11</span> PowerShell-Regeln</h2>
+    <p>PowerShell darf nur f&#252;r read-only Abfragen verwendet werden:</p>
+    <pre># Korrekte Verwendung
+out, ok = _run_powershell("Get-HotFix | Sort-Object InstalledOn -Descending | ...")
+
+# Timeout und Fehler werden automatisch behandelt
+# Bei Fehler: out="", ok=False &#8594; der Check gibt "unknown" zur&#252;ck</pre>
+    <div class="alert alert-warn">
+      <div class="alert-icon">&#x26A0;</div>
+      <div>Keine Schreibbefehle (<code>Set-</code>, <code>Disable-</code>, <code>Enable-</code>) ohne ausdr&#252;ckliche Nutzerbestätigung.</div>
+    </div>
+  </section>
+
+  <!-- 12 DATENSCHUTZ -->
+  <section class="section" id="datenschutz">
+    <h2><span class="num">12</span> Datenschutz-Checkliste f&#252;r neue Features</h2>
+    <ul class="checklist">
+      <li>Werden pers&#246;nliche Daten (Namen, Passw&#246;rter, Dateipfade) gelesen?</li>
+      <li>Werden externe APIs aufgerufen? &#8594; Consent-Dialog n&#246;tig</li>
+      <li>Werden Daten hochgeladen? &#8594; Opt-in erforderlich</li>
+      <li>Wird die Hosts-Datei / Registry nur gelesen (nicht geschrieben)?</li>
+      <li>Ist der Status <code>unknown</code> implementiert f&#252;r den Fall fehlender Rechte?</li>
+    </ul>
+  </section>
+
+  <!-- 13 CVE-KLASSIFIZIERUNG -->
+  <section class="section" id="cve-klassifizierung">
+    <h2><span class="num">13</span> CVE-Klassifizierung verstehen</h2>
+    <p>Das CVE-Match-Quality-System verhindert False Positives durch 5 Gates:</p>
+    <pre>classify_cve_match(package_name, version, cve_dict)
+  |
+  +- Gate 1: CPE-Typ = 'a' (Application)?        sonst -&gt; filtered
+  +- Gate 2: Produkt-Ratio (unmatched &lt; matched)? sonst -&gt; filtered
+  |          +- Vendor-W&#246;rter werden subtrahiert
+  +- Gate 3: Platform-Filter (android/ios)?       sonst -&gt; filtered
+  +- Gate 4: Versions-Range vorhanden?
+  |          +- Version im Range   -&gt; confirmed (CONF_HIGH)
+  |          +- Version au&#223;erhalb  -&gt; filtered
+  +- Gate 5: CVE-Alter?
+             +- &lt; 8 Jahre + kein Range -&gt; likely (CONF_MEDIUM)
+             +- &gt;= 8 Jahre + kein Range -&gt; needs_review (CONF_LOW)</pre>
+    <table>
+      <tr><th>Status</th><th>Bedeutung im Report</th></tr>
+      <tr><td><code>confirmed</code> / <code>likely</code></td><td>Orangene Karte in "Handlungsbedarf"</td></tr>
+      <tr><td><code>needs_review</code></td><td>Kollapsibel in "Zur Pr&#252;fung" (kein Alarm)</td></tr>
+      <tr><td><code>filtered</code></td><td>Unsichtbar im Report</td></tr>
+    </table>
+    <p><strong>Cache-Versionierung:</strong> <code>_CLASSIFIER_VERSION = 2</code> &mdash; bei &#196;nderungen an der Klassifizierungs-Logik erh&#246;hen. Veraltete Cache-Eintr&#228;ge werden beim n&#228;chsten Scan automatisch neu von NVD geladen.</p>
+  </section>
+
+  <!-- 14 ARCHITEKTUR -->
+  <section class="section" id="architektur">
+    <h2><span class="num">14</span> Architektur-Entscheidungen (Kurzversion)</h2>
+    <p>Vollst&#228;ndige Begr&#252;ndungen in <a href="arc42.html">arc42.html</a>.</p>
+    <table>
+      <tr><th>Entscheidung</th><th>Kurz</th></tr>
+      <tr><td>Einheitliches Check-Format</td><td>Neuer Check &#8594; kein Report-Umbau</td></tr>
+      <tr><td>Optionaler Import <code>security_checks.py</code></td><td>CVE-Scan l&#228;uft auch ohne Modul</td></tr>
+      <tr><td><code>unknown</code> statt Raten</td><td>Ehrlichkeit vor falscher Sicherheit</td></tr>
+      <tr><td>Keine Auto-Patches</td><td>Nutzer best&#228;tigt jeden Patch einzeln</td></tr>
+      <tr><td>CVE 5-Gate-Klassifizierung</td><td>Keine "Malware gefunden"-Aussage ohne Beweis</td></tr>
+      <tr><td>Cache <code>_CLASSIFIER_VERSION</code></td><td>Logik-&#196;nderungen invalidieren automatisch den Cache</td></tr>
+      <tr><td><code>breach_check.py</code> disabled</td><td>Email-Check opt-in, kein Netzwerk ohne Zustimmung</td></tr>
+      <tr><td>Ruff zwei Stufen</td><td>Hart blockiert, weich warnt &mdash; Struktur ohne Reibung</td></tr>
+      <tr><td>1195 Tests</td><td>Alle externen Abh&#228;ngigkeiten gemockt &mdash; vollst&#228;ndige Abdeckung</td></tr>
+      <tr><td>Report Data Model</td><td>Strikte Trennung Daten/Rendering &mdash; mehrere Renderer m&#246;glich</td></tr>
+      <tr><td>Template-Renderer</td><td>Jinja2 + inline CSS &#8594; offline-ready, keine externen Dependencies</td></tr>
+      <tr><td>Findings-Regeln konservativ</td><td>Kein Malware-Claim ohne Nachweis</td></tr>
+      <tr><td>Hunt Engine parallel</td><td>Neuer Datenpfad neben Findings Engine &mdash; kein Refactor</td></tr>
+      <tr><td><code>CollectedArtifact</code> frozen</td><td>Unver&#228;nderliche Artefakte &mdash; Hunt Packs k&#246;nnen sich nicht gegenseitig beeinflussen</td></tr>
+      <tr><td>Hunt-Exception-Isolation</td><td>Crashendes Hunt Pack stoppt nicht die anderen</td></tr>
+      <tr><td>Artifact Adapters als Grenze</td><td>Scan-Rohdaten einmalig normalisiert &mdash; Hunt Packs arbeiten nur auf Artefakten</td></tr>
+      <tr><td><code>build_default_hunt_engine()</code></td><td>Neues Hunt Pack als eine Zeile &mdash; kein Plugin-System (YAGNI)</td></tr>
+      <tr><td><code>run_default_hunts_safe()</code> crash-sicher</td><td>Fehler in Hunts d&#252;rfen Triage/GUI nie abbrechen</td></tr>
+      <tr><td>Zwei getrennte Finding-Sektionen</td><td>Triage Findings (deterministisch) &#8800; Threat Hunting Findings (hypothesenbasiert)</td></tr>
+      <tr><td>Hunt Engine Web-only (vorerst)</td><td>CLI und <code>generate_html_report()</code> unver&#228;ndert &mdash; optional zugeschaltet</td></tr>
+      <tr><td>SQLite-Persistenz f&#252;r Scans (DB-1)</td><td>ACID-Transaktionen + WAL &mdash; kein Datenverlust bei Absturz/Neustart; max 50 Scans FIFO (<code>data/scans.db</code>)</td></tr>
+      <tr><td>Triage Attention Score</td><td>Transparente Formel, kein "System Risk Score" &mdash; Nutzer versteht woher der Wert kommt</td></tr>
+    </table>
+  </section>
+
+  <!-- 15 TROUBLESHOOTING -->
+  <section class="section" id="troubleshooting">
+    <h2><span class="num">15</span> Troubleshooting</h2>
+
+    <div class="faq">
+      <div class="faq-q">ModuleNotFoundError: No module named 'requests'</div>
+      <div class="faq-a"><pre>pip install requests psutil</pre></div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">PowerShell-Checks schlagen fehl (Rechtefehler)</div>
+      <div class="faq-a">Tool als Administrator starten: Rechtsklick auf <code>triage_launcher.py</code> &#8594; "Als Administrator ausf&#252;hren".</div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">NVD API antwortet nicht / Scan h&#228;ngt</div>
+      <div class="faq-a"><pre>python triage.py --clear-cache</pre>Cache leeren. Beim n&#228;chsten Scan werden alle CVE-Daten neu von NVD abgerufen.</div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">Windows-Defender-Check gibt <code>unknown</code> zur&#252;ck</div>
+      <div class="faq-a"><code>Get-MpComputerStatus</code> ben&#246;tigt auf manchen Systemen erh&#246;hte Rechte. Tool als Administrator starten.</div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">Tests schlagen fehl auf Windows (PermissionError bei Hosts-Datei)</div>
+      <div class="faq-a">Tests verwenden tempor&#228;re Dateien &mdash; kein echter Hosts-Pfad wird ge&#246;ffnet. Pr&#252;fen ob der Test <code>hosts_path=Path(tempfile...)</code> &#252;bergibt.</div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">Web-GUI zeigt "Noch kein Scan" obwohl ein Scan gelaufen ist</div>
+      <div class="faq-a">Server neu starten und erneut scannen. Ab DB-1 werden alle Scans in <code>data/scans.db</code> (SQLite, ACID) gespeichert &mdash; &uuml;berleben Server-Neustarts und Abst&uuml;rze. Alte <code>latest_scan.json</code> / <code>scan_history.json</code> werden beim ersten Start automatisch migriert.</div>
+    </div>
+
+    <div class="faq">
+      <div class="faq-q">Ruff-Fehler: I001 import-sort</div>
+      <div class="faq-a"><pre>python -m ruff check . --fix</pre>Ruff sortiert Imports automatisch.</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ScrollSpy: highlight active section in sidebar
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.sidebar nav a[href^="#"]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.sidebar nav a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, {rootMargin: '-20% 0px -70% 0px'});
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

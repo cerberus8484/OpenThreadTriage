@@ -1,0 +1,266 @@
+/**
+ * HuntingThreats Design System v0.4.0
+ *
+ * Design-Tokens für konsistente UI:
+ *  - Keine Inline-Styles
+ *  - Severity → Farbe
+ *  - Confidence → Sättigung/Opacity
+ */
+
+:root {
+  /* ─── Backgrounds ─── */
+  --bg-primary: #080c14;
+  --bg-card: #141824;
+  --bg-card-hover: #1a2030;
+  --bg-surface: #1e2839;
+
+  /* ─── Borders ─── */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* ─── Text ─── */
+  --text-primary: #f5f7fb;
+  --text-secondary: #aeb7c6;
+  --text-muted: #7f8a9d;
+
+  /* ─── Accents ─── */
+  --accent-cyan: #00d4ff;
+  --accent-green: #00ff88;
+  --accent-warning: #ff9f1a;
+  --accent-critical: #ff5a36;
+  --accent-blue: #4da3ff;
+
+  /* ─── Severity ─── */
+  --severity-critical: #ff5a36;
+  --severity-warning: #00d4ff;
+  --severity-info: #00ff88;
+
+  /* ─── Confidence ─── */
+  --confidence-high: 1;
+  --confidence-medium: 0.72;
+  --confidence-low: 0.5;
+
+  /* ─── Spacing ─── */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* ─── Radius ─── */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* ─── Shadows ─── */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.22);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  /* ─── Transitions ─── */
+  --transition-fast: 0.1s ease;
+  --transition-normal: 0.15s ease;
+  --transition-slow: 0.25s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* FINDINGS CARD */
+/* ═══════════════════════════════════════════════════════════ */
+
+.finding {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid transparent;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) calc(var(--spacing-md) * 1.1);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-normal),
+              border-color var(--transition-normal),
+              background var(--transition-normal);
+}
+
+.finding:hover {
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.finding--critical {
+  border-left-color: var(--severity-critical);
+}
+
+.finding--warning {
+  border-left-color: var(--severity-warning);
+}
+
+.finding--info {
+  border-left-color: var(--severity-info);
+}
+
+/* ─── Finding Title ─── */
+.finding-title {
+  color: var(--text-primary);
+  margin: 0.4rem 0 0.35rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.finding--critical .finding-title {
+  color: #ffd7cf;
+}
+
+.finding--warning .finding-title {
+  color: #d8f7ff;
+}
+
+.finding--info .finding-title {
+  color: #d8ffef;
+}
+
+/* ─── Finding Summary ─── */
+.finding-summary {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin: var(--spacing-sm) 0;
+}
+
+.finding-recommendation {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin: var(--spacing-sm) 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(0, 212, 255, 0.05);
+  border-left: 2px solid var(--accent-cyan);
+  border-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* SEVERITY BADGES */
+/* ═══════════════════════════════════════════════════════════ */
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.severity--critical {
+  color: var(--severity-critical);
+  background: rgba(255, 90, 54, 0.08);
+}
+
+.severity--warning {
+  color: var(--severity-warning);
+  background: rgba(0, 212, 255, 0.08);
+}
+
+.severity--info {
+  color: var(--severity-info);
+  background: rgba(0, 255, 136, 0.08);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* CONFIDENCE */
+/* ═══════════════════════════════════════════════════════════ */
+
+.confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(0, 212, 255, 0.08);
+  transition: opacity var(--transition-normal);
+}
+
+.confidence--high {
+  opacity: var(--confidence-high);
+}
+
+.confidence--medium {
+  opacity: var(--confidence-medium);
+}
+
+.confidence--low {
+  opacity: var(--confidence-low);
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+/* EVIDENCE TABLE */
+/* ═══════════════════════════════════════════════════════════ */
+
+.evidence-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--spacing-md);
+  font-size: 0.92rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.evidence-table thead {
+  background: rgba(0, 212, 255, 0.05);
+}
+
+.evidence-table th {
+  padding: 0.65rem 0.7rem;
+  color: var(--accent-cyan);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 0.85rem;
+}
+
+.evidence-table td {
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.evidence-table tbody tr:hover {
+  background: rgba(0, 212, 255, 0.03);
+}
+
+.evidence-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.evidence-source::before {
+  content: '●';
+  font-size: 0.8rem;
+}
+
+.evidence-source--security_check {
+  color: var(--accent-green);
+}
+
+.evidence-source--cve {
+  color: var(--accent-cyan);
+}
+
+.evidence-source--network {
+  color: var(--accent-blue);
+}
+
+.evidence-source--autostart {
+  color: var(--accent-warning);
+}
+
+.evidence-source--browser {
+  color: var(--accent-green);
+}
