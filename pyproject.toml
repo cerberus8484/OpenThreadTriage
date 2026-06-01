@@ -1,0 +1,41 @@
+[tool.ruff]
+line-length    = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+# ── Harte Regeln (blockieren Commit) ────────────────────────
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports, undefined names)
+    "W",   # pycodestyle warnings
+    "I",   # import sorting (isort)
+    "B",   # bugbear (typische Python-Fallen)
+]
+ignore = [
+    "E501",  # Zeilenlänge — wegen HTML/CSS-Strings im Report
+    "E701",  # if x: return auf einer Zeile — bewusstes Lookup-Tabellen-Muster
+    "B007",  # Loop-Variable nicht verwendet — legitim in manchen Checks
+    "B008",  # Funktionsaufruf als Default-Argument — für Path() ok
+]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "collectors", "hunting", "findings",
+    "triage", "security_checks", "breach_check",
+    "report_renderer", "web_app", "triage_launcher",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = [
+    "F811",  # Redefinition von Import in Tests (Patch-Pattern)
+]
+
+# ── Soft Rules (nur Warnlauf, nie blockierend) ────────────────
+# Aktivieren mit: ruff check . --select ANN,D,S,C90,PL,TRY --exit-zero
+#
+#   ANN  = Type Annotations
+#   D    = Docstrings
+#   S    = Security
+#   C90  = Complexity (McCabe)
+#   PL   = Pylint
+#   TRY  = Exception-Style

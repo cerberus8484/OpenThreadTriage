@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Guide — HuntingThreats</title>
+<style>
+/* ── Design Tokens ────────────────────────────────────── */
+:root {
+  --bg-primary:   #080c14;
+  --bg-secondary: #0d1117;
+  --bg-card:      #141824;
+  --bg-card-alt:  #1a2035;
+  --border:       #1e2a3a;
+  --border-light: #243044;
+  --text-primary: #e2e8f0;
+  --text-muted:   #6b7a99;
+  --text-dim:     #4a5568;
+  --accent-cyan:  #00d4ff;
+  --accent-green: #00ff88;
+  --accent-amber: #f59e0b;
+  --accent-red:   #ef4444;
+  --accent-blue:  #3b82f6;
+  --sidebar-w:    280px;
+  --font-mono:    'Courier New', monospace;
+}
+
+/* ── Reset ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── Layout ──────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ─────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  padding-bottom: 2rem;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+.sidebar-brand {
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.03em;
+}
+.brand-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.nav-section { padding: 0.75rem 0; }
+.nav-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 0.4rem 1.5rem 0.2rem;
+}
+.nav-link {
+  display: block;
+  padding: 0.38rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.nav-link:hover {
+  color: var(--text-primary);
+  background: rgba(0,212,255,0.04);
+  border-left-color: var(--border-light);
+}
+.nav-link.active {
+  color: var(--accent-cyan);
+  border-left-color: var(--accent-cyan);
+  background: rgba(0,212,255,0.06);
+}
+.nav-sub { padding-left: 2.5rem; font-size: 0.78rem; }
+
+/* ── Main Content ─────────────────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: 2.5rem 3rem;
+  max-width: 860px;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.page-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+.page-title span { color: var(--accent-cyan); }
+.page-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+/* ── Sections ────────────────────────────────────────── */
+.section { margin-bottom: 3.5rem; }
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.section-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-cyan);
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+}
+.subsection-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin: 1.5rem 0 0.6rem;
+}
+
+/* ── Prose ───────────────────────────────────────────── */
+p { margin-bottom: 0.9rem; color: var(--text-primary); font-size: 0.9rem; }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--text-primary); font-weight: 600; }
+
+/* ── Code ────────────────────────────────────────────── */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: rgba(0,212,255,0.07);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+}
+pre {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-cyan);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 0.8rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  color: #a8c0d6;
+  line-height: 1.6;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+/* ── Tables ──────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th {
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.015); }
+td:first-child { color: var(--accent-cyan); white-space: nowrap; font-family: var(--font-mono); font-size: 0.82rem; }
+
+/* ── Callouts ────────────────────────────────────────── */
+.callout {
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  margin: 0.8rem 0;
+  font-size: 0.88rem;
+  border-left: 3px solid;
+}
+.callout-info   { background: rgba(0,212,255,0.05);   border-color: var(--accent-cyan); }
+.callout-warn   { background: rgba(245,158,11,0.06);  border-color: var(--accent-amber); }
+.callout-danger { background: rgba(239,68,68,0.06);   border-color: var(--accent-red); }
+.callout-ok     { background: rgba(0,255,136,0.05);   border-color: var(--accent-green); }
+.callout strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.callout-info   strong { color: var(--accent-cyan); }
+.callout-warn   strong { color: var(--accent-amber); }
+.callout-danger strong { color: var(--accent-red); }
+.callout-ok     strong { color: var(--accent-green); }
+
+/* ── Badges ──────────────────────────────────────────── */
+.badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 3px; letter-spacing: 0.05em; }
+.badge-warn { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+.badge-crit { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.25); }
+.badge-ok   { background: rgba(0,255,136,0.1); color: #00ff88; border: 1px solid rgba(0,255,136,0.25); }
+.badge-info { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+.badge-cyan { background: rgba(0,212,255,0.1); color: #00d4ff; border: 1px solid rgba(0,212,255,0.25); }
+
+/* ── Check / X Lists ─────────────────────────────────── */
+.check-list { list-style: none; padding: 0; margin: 0.6rem 0; }
+.check-list li { padding: 0.3rem 0; font-size: 0.87rem; color: var(--text-primary); display: flex; gap: 0.6rem; align-items: baseline; }
+.check-list.yes li::before { content: "OK  "; color: var(--accent-green); font-weight: 700; font-family: var(--font-mono); }
+.check-list.no  li::before { content: "NOK "; color: var(--accent-red);   font-weight: 700; font-family: var(--font-mono); }
+
+/* ── Pipeline ────────────────────────────────────────── */
+.pipeline { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.8rem 0; }
+.pipe-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 5px; padding: 0.35rem 0.75rem; font-size: 0.8rem; color: var(--accent-cyan); font-family: var(--font-mono); }
+.pipe-arrow { color: var(--text-dim); font-size: 1rem; }
+
+/* ── Score Formula ───────────────────────────────────── */
+.score-formula { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; font-family: var(--font-mono); font-size: 0.83rem; color: #a8c0d6; }
+.score-formula .hl { color: var(--accent-cyan); }
+.score-formula .sep { border-top: 1px solid var(--border-light); margin: 0.5rem 0; }
+
+/* ── Tab chips ───────────────────────────────────────── */
+.tabs-indicator { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
+.tab-chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 0.3rem 0.9rem; font-size: 0.78rem; color: var(--text-muted); }
+.tab-chip.active { background: rgba(0,212,255,0.08); border-color: rgba(0,212,255,0.3); color: var(--accent-cyan); }
+
+/* ── Ordered list ────────────────────────────────────── */
+ol.steps { margin-left: 1.2rem; font-size: 0.87rem; color: var(--text-primary); line-height: 2.1; }
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { position: relative; width: 100%; height: auto; }
+  .layout  { flex-direction: column; }
+  .main    { margin-left: 0; padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ─── Sidebar ──────────────────────────────────────── -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">HuntingThreats</div>
+    <div class="brand-sub">User Guide &middot; v0.7.1-dev &middot; 2026-05-27</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Einstieg</div>
+    <a class="nav-link" href="#s1">1. Was ist dieses Tool?</a>
+    <a class="nav-link" href="#s2">2. Was das Tool NICHT tut</a>
+    <a class="nav-link" href="#s3">3. Schnellstart</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Bedienung</div>
+    <a class="nav-link" href="#s4">4. Dashboard</a>
+    <a class="nav-link" href="#s5">5. Triage Run</a>
+    <a class="nav-link" href="#s6">6. Findings verstehen</a>
+    <a class="nav-link" href="#s7">7. Evidence &amp; Traceability</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Analyse-Module</div>
+    <a class="nav-link" href="#s8">8. CVE Review</a>
+    <a class="nav-link" href="#s9">9. Hunt Events</a>
+    <a class="nav-link nav-sub" href="#s9-tab1">Finding Events</a>
+    <a class="nav-link nav-sub" href="#s9-tab2">Network Flow Events</a>
+    <a class="nav-link nav-sub" href="#s9-tab3">Process Events</a>
+    <a class="nav-link nav-sub" href="#s9-export">Export CSV / JSON</a>
+    <a class="nav-link" href="#s10">10. Scan Store</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Sicherheit &amp; Grenzen</div>
+    <a class="nav-link" href="#s11">11. Datenschutz</a>
+    <a class="nav-link" href="#s12">12. Grenzen des Tools</a>
+    <a class="nav-link" href="#s13">13. Troubleshooting</a>
+  </div>
+</nav>
+
+<!-- ─── Main ─────────────────────────────────────────── -->
+<main class="main">
+
+  <header class="page-header">
+    <div class="page-title"><span>HuntingThreats</span> &mdash; User Guide</div>
+    <div class="page-meta">
+      Stand: 2026-05-27 &nbsp;&middot;&nbsp; v0.7.1-dev &nbsp;&middot;&nbsp;
+      Fur Privatnutzer, Home-Office-Nutzer und Einsteiger in die IT-Sicherheitsanalyse.
+    </div>
+  </header>
+
+  <!-- 1 -->
+  <section class="section" id="s1">
+    <h2 class="section-title"><span class="section-num">01</span> Was ist dieses Tool?</h2>
+    <p>HuntingThreats ist ein <strong>lokales Security-Triage- und Threat-Hunting-Tool fur Windows</strong>. Es sammelt Systemdaten, bewertet Schwachstellen, erkennt auffallige Zusammenhange und erstellt nachvollziehbare Befunde mit Belegen und nachsten Prufschritten.</p>
+    <div class="pipeline">
+      <div class="pipe-step">Raw Data</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Enrichment</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Correlation</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Finding</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Next Action</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Report</div>
+    </div>
+    <p><strong>Was das Tool konkret tut:</strong></p>
+    <ul class="check-list yes">
+      <li>Installierte Programme gegen bekannte Sicherheitslucken (CVE-Datenbank) prufen</li>
+      <li>Lokale Windows-Konfiguration prufen (Updates, Virenschutz, Remote-Zugange, Firewall)</li>
+      <li>Aktive Netzwerkverbindungen mit Prozesszuordnung analysieren (nur mit Zustimmung)</li>
+      <li>Auffallige Zusammenhange zwischen Befunden erkennen und korrelieren</li>
+      <li>Prozessaktivitat wahrend des Scans beobachten</li>
+      <li>Nachvollziehbare Befunde mit vollstandiger Beweiskette ausgeben</li>
+    </ul>
+    <div class="callout callout-info">
+      <strong>Threat Hunting</strong>
+      Hypothesen bilden, Daten prufen, Belege korrelieren &mdash; nicht automatisch Malware finden.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="section" id="s2">
+    <h2 class="section-title"><span class="section-num">02</span> Was das Tool NICHT tut</h2>
+    <ul class="check-list no">
+      <li>Es findet keine Malware direkt</li>
+      <li>Es behauptet nie "Malware gefunden" oder "System kompromittiert"</li>
+      <li>Es loscht oder andert keine Dateien</li>
+      <li>Es installiert ohne deine Bestatigung keine Updates</li>
+      <li>Es ladt keine personlichen Daten hoch</li>
+      <li>Es ersetzt keinen Antivirus</li>
+      <li>Es ist kein EDR (Endpoint Detection &amp; Response)</li>
+      <li>Es macht keinen Packet-Capture oder Deep Packet Inspection</li>
+      <li>Es gibt keine Garantie auf vollstandige Erkennung</li>
+    </ul>
+    <div class="callout callout-warn">
+      <strong>Wichtig</strong>
+      Wenn das Tool etwas als "auffallig" markiert, bedeutet das: <strong>prufwurdig</strong> &mdash; nicht automatisch gefahrlich.
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="section" id="s3">
+    <h2 class="section-title"><span class="section-num">03</span> Schnellstart</h2>
+    <h3 class="subsection-title">Web-GUI (empfohlen)</h3>
+    <pre><code>pip install requests psutil jinja2 flask
+python web_app.py
+# Browser: http://127.0.0.1:5000</code></pre>
+    <h3 class="subsection-title">CLI</h3>
+    <pre><code>python triage.py --security-only    # nur lokale Checks, ~30 Sek
+python triage.py                    # vollstandiger Scan</code></pre>
+    <h3 class="subsection-title">Erster Scan in der Web-GUI</h3>
+    <ol class="steps">
+      <li>Browser offnen: <code>http://127.0.0.1:5000</code></li>
+      <li>Auf <strong>Triage Run</strong> klicken</li>
+      <li>Scan-Profil wahlen (Security-Only oder Full Scan)</li>
+      <li>Bei Full Scan: Netzwerkanalyse-Zustimmung bestatigen</li>
+      <li>Ergebnisse auf <strong>Findings</strong> und im <strong>Dashboard</strong> ansehen</li>
+    </ol>
+    <h3 class="subsection-title">Web-GUI Ubersicht &mdash; alle Seiten</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Seite</th><th>URL</th><th>Was du siehst</th></tr></thead>
+      <tbody>
+        <tr><td>Dashboard</td><td><code>/</code></td><td>Triage Attention Score, Stats-Karten, letzter Scan</td></tr>
+        <tr><td>Triage Run</td><td><code>/triage-run</code></td><td>Scan starten, Profil wahlen, Live-Fortschritt</td></tr>
+        <tr><td>Findings</td><td><code>/findings</code></td><td>Triage- und Hunt-Engine-Befunde mit Evidence</td></tr>
+        <tr><td>Finding Detail</td><td><code>/evidence</code></td><td>Alle Belege aus allen Findings durchsuchen</td></tr>
+        <tr><td>CVE Review</td><td><code>/cve-review</code></td><td>CVE-Treffer: CVSS, Confidence, Software-Version</td></tr>
+        <tr><td>Software Updater</td><td><code>/updates</code></td><td>Pakete mit CVEs, winget-Befehle (read-only)</td></tr>
+        <tr><td>Hunt Events</td><td><code>/hunt-events</code></td><td>SOC View: Finding Events, Network Flows, Process Events</td></tr>
+        <tr><td>Hunt Packs</td><td><code>/hunt-packs</code></td><td>Registrierte Hunt-Regeln und deren Status</td></tr>
+        <tr><td>Scan Store</td><td><code>/scan-store</code></td><td>Gespeicherte Scans, Verlauf</td></tr>
+        <tr><td>Reports</td><td><code>/report</code></td><td>Report-Hub: letzter Scan als HTML</td></tr>
+        <tr><td>Settings</td><td><code>/settings</code></td><td>NVD API-Key, Cache, Upload opt-in</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="section" id="s4">
+    <h2 class="section-title"><span class="section-num">04</span> Dashboard verstehen</h2>
+    <h3 class="subsection-title">Triage Attention Score</h3>
+    <div class="score-formula">
+      <div><span class="hl">critical</span> Findings &times; 25 &nbsp;(max 50)</div>
+      <div><span class="hl">warning</span>  Findings &times; 10 &nbsp;(max 30)</div>
+      <div>actionable CVEs   &times;  8 &nbsp;(max 20)</div>
+      <div>Hunt Findings     &times;  8 &nbsp;(max 16)</div>
+      <div class="sep"></div>
+      <div>Score capped bei 100</div>
+    </div>
+    <div class="callout callout-info">
+      <strong>Keine Risikobewertung</strong>
+      Der Score zeigt wie viel Prufbedarf nach dem Scan besteht. 0 = nichts Auffaliges erkannt. 100 = mehrere ernste Befunde. Es gibt keine Stufe "infiziert" oder "sicher" &mdash; nur mehr oder weniger Prufbedarf.
+    </div>
+    <h3 class="subsection-title">Stats-Karten</h3>
+    <p>Die Karten zeigen auf einen Blick: Findings (Triage + Hunt Engine), CVEs, Netzwerkverbindungen und Sicherheitschecks. Im Leerzustand zeigt das Dashboard "Noch kein Scan" &mdash; keine Fake-Daten.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="section" id="s5">
+    <h2 class="section-title"><span class="section-num">05</span> Triage Run &mdash; Scan starten</h2>
+    <h3 class="subsection-title">Scan-Profile</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Profil</th><th>Was lauft</th><th>Dauer</th><th>Wann</th></tr></thead>
+      <tbody>
+        <tr><td>Security-Only</td><td>Lokale Windows-Checks</td><td>~30 Sek</td><td>Schnell zwischendurch</td></tr>
+        <tr><td>Full Triage</td><td>CVE + Netzwerk + Checks + Hunt Engine</td><td>~3-10 Min</td><td>Regelmasig / grundlich</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subsection-title">Was beim Full Scan passiert</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Schritt</th><th>Was passiert</th></tr></thead>
+      <tbody>
+        <tr><td>1 Systemdaten</td><td>Betriebssystem, Hostname (anonymisiert), RAM, CPU</td></tr>
+        <tr><td>2 Software-Inventar</td><td>Alle installierten Programme aus der Windows Registry</td></tr>
+        <tr><td>3 CVE-Scan</td><td>Abgleich mit NVD-Datenbank (Internet notig)</td></tr>
+        <tr><td>4 Netzwerkanalyse</td><td>Aktive Verbindungen und Prozesse (nur nach Zustimmung)</td></tr>
+        <tr><td>5 Artefakte</td><td>Windows EventLog-Eintrage und Prozesskontext</td></tr>
+        <tr><td>6 Findings</td><td>Korrelation aller Daten zu Befunden mit Beweiskette</td></tr>
+        <tr><td>7 Report</td><td>Speichern und Anzeigen der Ergebnisse</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-info">
+      <strong>Netzwerkanalyse-Consent</strong>
+      Bevor die Netzwerkanalyse startet, erscheint eine Bestatigungsabfrage. Ohne deine Zustimmung wird keine Netzwerkanalyse durchgefuhrt. Keine Paketinhalte &mdash; nur Verbindungsmetadaten (IP, Port, Prozess).
+    </div>
+    <h3 class="subsection-title">PC-Sicherheitschecks &mdash; was gepruft wird</h3>
+    <p>Security-Only-Scan und Full Scan fuhren diese lokalen Checks aus:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Check</th><th>check_id</th><th>Was wird gepruft</th></tr></thead>
+      <tbody>
+        <tr><td>Windows Update</td><td><code>windows_update</code></td><td>Letztes installiertes Update &mdash; bei altem Stand: warning</td></tr>
+        <tr><td>Antivirus / Defender</td><td><code>antivirus</code></td><td>Windows Defender aktiv, aktuell, Echtzeitschutz an</td></tr>
+        <tr><td>SMBv1 / RDP</td><td><code>smb_rdp</code></td><td>SMBv1 deaktiviert, RDP-Zugang gesichert</td></tr>
+        <tr><td>Hosts-Datei</td><td><code>hosts_file</code></td><td>Ungewohnliche Eintrage in <code>C:\Windows\System32\drivers\etc\hosts</code></td></tr>
+        <tr><td>Autostart-Eintrage</td><td><code>autostart</code></td><td>Registry Run-Keys und Startup-Ordner auf unbekannte Eintrage</td></tr>
+        <tr><td>Browser-Extensions</td><td><code>browser_extensions</code></td><td>Chrome, Edge, Brave, Firefox &mdash; Erweiterungen sichtbar machen</td></tr>
+        <tr><td>Geplante Aufgaben</td><td><code>scheduled_tasks</code></td><td>Windows Scheduled Tasks &mdash; pruft Execute-Pfad, Interpreter, Author</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-warn">
+      <strong>Zu &bdquo;Geplante Aufgaben&ldquo;</strong>
+      Ein <code>warning</code> bedeutet: ein Task startet aus einem ungewohnlichen Pfad (<code>AppData</code>, <code>Temp</code>, <code>Downloads</code>), nutzt einen Shell-Interpreter (<code>powershell.exe</code>, <code>cmd.exe</code>, <code>wscript.exe</code>) oder hat keinen Author.
+      Das ist ein Hinweis zum Prufen &mdash; kein Beweis fur einen Angriff.
+      Microsoft/Windows-Systempfade werden nicht bewertet. Das Tool deaktiviert oder verandert keine Tasks.
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="section" id="s6">
+    <h2 class="section-title"><span class="section-num">06</span> Findings verstehen</h2>
+    <p>Findings sind die korrelierten Befunde des Scans &mdash; keine rohen Einzeldaten, sondern fertig ausgewertete Ergebnisse mit Beweiskette.</p>
+    <h3 class="subsection-title">Severity (Schweregrad)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Severity</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-crit">critical</span></td><td>Dringender Handlungsbedarf &mdash; pruf das zuerst</td></tr>
+        <tr><td><span class="badge badge-warn">warning</span></td><td>Auffaligkeit &mdash; prufen, aber kein sofortiger Alarm</td></tr>
+        <tr><td><span class="badge badge-info">info</span></td><td>Hinweis &mdash; kein Handlungsbedarf, aber zur Kenntnis</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subsection-title">Confidence (Sicherheit des Befunds)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Confidence</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-crit">high</span></td><td>Mehrere unabhangige Signale bestatigen sich gegenseitig</td></tr>
+        <tr><td><span class="badge badge-warn">medium</span></td><td>Ein Signal, aber nicht abschliessend bewiesen</td></tr>
+        <tr><td><span class="badge badge-info">low</span></td><td>Moglicher Hinweis, aber viele Erklarungen denkbar</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-info">
+      <strong>Beispiel: warning / high</strong>
+      Ein Prozess aus einem Temp-Pfad, der gleichzeitig eine externe Netzwerkverbindung hat: <code>warning / high</code>. Zwei unabhangige Signale zusammen sind starker als eines allein.
+    </div>
+    <div class="callout callout-warn">
+      <strong>warning / high ist kein Beweis fur eine Kompromittierung</strong>
+      Es bedeutet: dieses Signal verdient Aufmerksamkeit &mdash; nicht: "Das System ist infiziert." <code>critical</code> bedeutet: priorisiere das. Nicht: "Angreifer ist aktiv." Die Confidence beschreibt die Signalqualitat, nicht die Schuld.
+    </div>
+    <h3 class="subsection-title">Category</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Category</th><th>Beschreibung</th></tr></thead>
+      <tbody>
+        <tr><td>remote_access</td><td>Remote-Zugang / Fernwartungstools</td></tr>
+        <tr><td>patch_gap</td><td>Software mit bekannten Sicherheitslucken</td></tr>
+        <tr><td>process_activity</td><td>Auffallige Prozessaktivitat (ein Signal)</td></tr>
+        <tr><td>process_network_activity</td><td>Prozess + Netzwerkaktivitat kombiniert (zwei Signale)</td></tr>
+        <tr><td>event_log</td><td>Windows Event Log Eintrage</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subsection-title">Rule ID</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Rule ID</th><th>Was sie erkennt</th></tr></thead>
+      <tbody>
+        <tr><td>hunt_started_user_path_process</td><td>N8: Neuer Prozess aus Benutzerpfad wahrend Scan (medium)</td></tr>
+        <tr><td>hunt_started_user_path_process_with_network</td><td>N10: Selbiger Prozess + Netzwerkaktivitat (high)</td></tr>
+        <tr><td>hunt_remote_access_listening</td><td>Remote-Tool lauscht auf bekanntem Remote-Port</td></tr>
+        <tr><td>hunt_remote_access_stacking</td><td>RDP aktiv + Remote-Tool im Autostart</td></tr>
+        <tr><td>hunt_suspicious_scheduled_task</td><td>S2: Geplante Aufgabe aus ungewohnlichem Pfad oder mit Shell-Interpreter</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="section" id="s7">
+    <h2 class="section-title"><span class="section-num">07</span> Evidence &amp; Traceability</h2>
+    <p>Evidence (Belege) sind die Rohdaten hinter jedem Finding. Jeder Befund muss auf konkrete Daten zuruckfuhrbar sein.</p>
+    <div class="pipeline">
+      <div class="pipe-step">Raw Data</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Artifact</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Evidence</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Finding</div><div class="pipe-arrow">&rarr;</div>
+      <div class="pipe-step">Recommendation</div>
+    </div>
+    <h3 class="subsection-title">Evidence-Typen</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Source</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td>security_check</td><td>Aus lokalen Windows-Sicherheitschecks</td></tr>
+        <tr><td>network</td><td>Aus der Netzwerkanalyse</td></tr>
+        <tr><td>cve</td><td>Aus dem CVE-Scan</td></tr>
+        <tr><td>process_snapshot_diff</td><td>Prozessanderungen wahrend des Scans</td></tr>
+        <tr><td>network_flow</td><td>Einzelne Netzwerkverbindung mit Prozesszuordnung</td></tr>
+        <tr><td>geoip</td><td>Geographische Zuordnung einer IP-Adresse</td></tr>
+        <tr><td>event_log</td><td>Windows Event Log Eintrag</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-info">
+      <strong>Evidence-Seite (/evidence)</strong>
+      Zeigt alle Belege als durchsuchbare Liste. Du siehst nicht nur "auffalig" &mdash; du siehst warum und woher.
+    </div>
+    <h3 class="subsection-title">Konkrete Beweisketten &mdash; Beispiele</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Rohdaten</th><th>Artefakt</th><th>Evidence</th><th>Finding</th></tr></thead>
+      <tbody>
+        <tr><td>psutil-Verbindung python.exe:49200 &rarr; 8.8.8.8:443</td><td>NetworkFlow</td><td>network_flow</td><td>hunt_unsigned_outbound</td></tr>
+        <tr><td>Prozess-Snapshot vor/nach Scan</td><td>ProcessDiff</td><td>process_snapshot_diff</td><td>hunt_started_user_path_process</td></tr>
+        <tr><td>NetworkFlow + ProcessDiff kombiniert</td><td>beide</td><td>network_flow + process_snapshot_diff</td><td>hunt_started_user_path_process_with_network</td></tr>
+        <tr><td>NVD CVE + Prozess chrome.exe</td><td>CVE + Network</td><td>cve + network</td><td>hunt_cve_network_exposure</td></tr>
+        <tr><td>Get-ScheduledTask &rarr; &#9888; Task mit AppData-Pfad</td><td>ScheduledTask Artifact</td><td>security_check</td><td>hunt_suspicious_scheduled_task</td></tr>
+      </tbody>
+    </table></div>
+    <p>Die Rule-ID im Finding zeigt welche Regel ausgelost hat. Die Evidence zeigt welche Rohdaten dazu gefuhrt haben.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="section" id="s8">
+    <h2 class="section-title"><span class="section-num">08</span> CVE Review</h2>
+    <h3 class="subsection-title">Confidence-Stufen</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Confidence</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-crit">confirmed</span></td><td>Installierte Version liegt sicher im bekannten Versionsbereich der CVE</td></tr>
+        <tr><td><span class="badge badge-warn">likely</span></td><td>Wahrscheinlicher Treffer &mdash; Versionsbereich nicht vollstandig bekannt</td></tr>
+        <tr><td><span class="badge badge-info">needs_review</span></td><td>CVE passt zum Produkt, keine verlassliche Versionszuordnung moglich</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-warn">
+      <strong>needs_review ist kein Alarm</strong>
+      Typische Grunde: CVE ist alt ohne Versionsbereich, keine CPE-Konfigurationsdaten, Produktname-Match aber Version nicht verifizierbar.
+    </div>
+    <h3 class="subsection-title">Software Updater (/updates)</h3>
+    <p>Zeigt alle Pakete mit CVEs und winget-Befehle zum Kopieren. Das Web-Dashboard <strong>installiert keine Updates</strong>. Befehle mussen manuell in der CLI ausgefuhrt werden &mdash; dort wird jedes Update einzeln bestatigt.</p>
+    <h3 class="subsection-title">False Positives</h3>
+    <p>Findings konnen als False Positive markiert werden. Markierte Findings werden aus der Score-Berechnung ausgenommen und bleiben dauerhaft gespeichert.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="section" id="s9">
+    <h2 class="section-title"><span class="section-num">09</span> Hunt Events &mdash; SOC Event Viewer</h2>
+    <p>Die Hunt Events-Seite (<code>/hunt-events</code>) ist der SOC-Event-Viewer des Tools. Drei Tabs zeigen verschiedene Ebenen von Telemetrie-Daten.</p>
+    <div class="tabs-indicator">
+      <div class="tab-chip active">Finding Events</div>
+      <div class="tab-chip">Network Flow Events</div>
+      <div class="tab-chip">Process Events</div>
+    </div>
+
+    <h3 class="subsection-title" id="s9-tab1">Tab 1 &mdash; Finding Events</h3>
+    <p>Korrelierte Hunt-Engine-Befunde als Event-Liste mit Severity-Badge, Rule-ID und Zusammenfassung.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Detail-Tab</th><th>Inhalt</th></tr></thead>
+      <tbody>
+        <tr><td>Ubersicht</td><td>Severity, Confidence, Zusammenfassung, Empfehlung</td></tr>
+        <tr><td>Process Context</td><td>PID, Exe-Pfad, Signatur, Parent-Prozess, User</td></tr>
+        <tr><td>Network Context</td><td>Source (Host, MAC, IP, Port), Destination (IP, Port, FQDN), State, Direction</td></tr>
+        <tr><td>Evidence</td><td>Alle Belege mit Source und Wert</td></tr>
+        <tr><td>Netzwerkaktivitat</td><td>Wenn Prozess eine NetworkFlow-Verbindung hatte (N9/N10)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="subsection-title" id="s9-tab2">Tab 2 &mdash; Network Flow Events</h3>
+    <p>Alle aktiven Netzwerkverbindungen aus dem letzten Full Scan. Jede Zeile ist eine <strong>Beobachtung</strong> &mdash; kein automatischer Befund.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><code>source_ip</code></td><td>Lokale IP-Adresse des Rechners</td></tr>
+        <tr><td><code>source_mac</code></td><td>MAC-Adresse des lokalen Interfaces (sofern bekannt)</td></tr>
+        <tr><td><code>destination_ip</code></td><td>Ziel-IP-Adresse</td></tr>
+        <tr><td><code>destination_fqdn</code></td><td>Hostname des Ziels via PTR-/Reverse-DNS (sofern vorhanden, sonst &mdash;)</td></tr>
+        <tr><td><code>geoip_country</code></td><td>Land der Ziel-IP (nur offentliche IPs, sofern in Datenbank)</td></tr>
+        <tr><td><code>geoip_org</code></td><td>Betreiber-Organisation der Ziel-IP</td></tr>
+        <tr><td><code>geoip_asn</code></td><td>Autonomes System (z.B. AS16509 Amazon.com)</td></tr>
+        <tr><td><code>direction</code></td><td>OUTBOUND (ausgehend) / LISTEN (lauschend) / LOCAL (intern)</td></tr>
+        <tr><td><code>status</code></td><td>ESTABLISHED, LISTEN, TIME_WAIT, CLOSE_WAIT, ...</td></tr>
+        <tr><td><code>process</code></td><td>Prozessname und PID</td></tr>
+        <tr><td><code>protocol</code></td><td>TCP / UDP</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-info">
+      <strong>Warum Bytes Sent/Recv fehlen</strong>
+      Das Tool macht keinen Packet-Capture. psutil erfasst nur Verbindungsmetadaten &mdash; keine Inhalte, keine laufenden Byte-Zahler pro Verbindung.
+    </div>
+    <h3 class="subsection-title">FQDN &mdash; Reverse DNS</h3>
+    <p><code>destination_fqdn</code> entsteht durch einen <strong>PTR-Lookup</strong> (Reverse DNS) zur Ziel-IP. Nicht jede IP hat einen PTR-Eintrag &mdash; <code>&mdash;</code> bei FQDN ist kein Fehler, sondern normales Verhalten.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Situation</th><th>FQDN</th></tr></thead>
+      <tbody>
+        <tr><td>Offentliche IP mit PTR-Eintrag</td><td>lb-140-82-112-25-iad.github.com</td></tr>
+        <tr><td>Offentliche IP ohne PTR-Eintrag</td><td>&mdash; (z.B. viele Cloud-IPs)</td></tr>
+        <tr><td>Private/LAN IP (192.168.x.x, 10.x.x.x)</td><td>&mdash; (kein Lookup &mdash; Privacy by Design)</td></tr>
+        <tr><td>LISTEN-Socket ohne Gegenstelle</td><td>&mdash; (kein Ziel vorhanden)</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subsection-title">GeoIP und ASN &mdash; Kontext, kein Beweis</h3>
+    <p>GeoIP-Daten (Land, Stadt, Organisation, ASN) sind <strong>Kontextinformation</strong> &mdash; keine Sicherheitsaussage.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Was GeoIP zeigt</th><th>Was GeoIP nicht zeigt</th></tr></thead>
+      <tbody>
+        <tr><td>In welchem Land die IP registriert ist</td><td>Wer der eigentliche Dienst hinter der IP ist</td></tr>
+        <tr><td>Welche Organisation die IP betreibt (oft CDN)</td><td>Ob die Verbindung gut oder schlecht ist</td></tr>
+        <tr><td>Welche ASN-Nummer der Netzbetreiber hat</td><td>Ob ein Cloud-Provider verdachtig ist</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-info">
+      <strong>Beispiel: AS16509 Amazon.com</strong>
+      Bedeutet: die IP gehort zu AWS. Das kann ein legitimer Update-Server, ein CDN, eine SaaS-App oder etwas anderes sein. GeoIP allein ist kein Beweis fur irgendetwas. <code>GeoIP Unknown</code> ist erlaubt &mdash; nicht jede offentliche IP ist bekannt.
+    </div>
+
+    <h3 class="subsection-title" id="s9-tab3">Tab 3 &mdash; Process Events</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Badge</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-ok">STARTED</span></td><td>Prozess nach Before-Snapshot neu gestartet</td></tr>
+        <tr><td><span class="badge badge-info">TERMINATED</span></td><td>Prozess nach Before-Snapshot beendet</td></tr>
+      </tbody>
+    </table></div>
+    <p>Das Tool macht einen Snapshot vor dem Scan und einen danach. Die Differenz zeigt was sich verandert hat. Das Detail-Panel zeigt PID, Name, Exe-Pfad, Username, Parent-PID und verknupfte Netzwerkaktivitat (N9/N10).</p>
+    <div class="callout callout-info">
+      <strong>N10 &mdash; Zwei Signale zusammen</strong>
+      Ein Prozess der wahrend des Scans startet und gleichzeitig eine Netzwerkverbindung offnet erzeugt ein Finding mit <code>confidence: high</code>. Starker als Prozessstart oder Netzwerkverbindung allein.
+    </div>
+
+    <h3 class="subsection-title" id="s9-export">Export (N5)</h3>
+    <pre><code>GET /hunt-events/export.json  -&gt;  Finding Events + Network Flow Events als JSON
+GET /hunt-events/export.csv   -&gt;  Finding Events + Network Flow Events als CSV</code></pre>
+    <p>Der Dateiname enthalt die Scan-ID zur Nachverfolgbarkeit.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Export enthalt</th><th>Export enthalt NICHT</th></tr></thead>
+      <tbody>
+        <tr><td>Severity, Confidence, Category, Rule-ID</td><td>Paketinhalte oder Traffic-Mitschnitte</td></tr>
+        <tr><td>IP-Adressen, Ports, FQDN, GeoIP, Prozess</td><td>Passworter oder Credentials</td></tr>
+        <tr><td>Direction, Status, Evidence</td><td>Bytes-Zahler pro Verbindung (psutil-Limitation)</td></tr>
+        <tr><td>Scan-ID und Timestamp</td><td>Prozess-Memory-Dumps oder personliche Dateien</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="section" id="s10">
+    <h2 class="section-title"><span class="section-num">10</span> Scan Store &amp; Export</h2>
+    <p>Der Scan Store (<code>/scan-store</code>) zeigt alle gespeicherten Scans. Alle Scans werden in einer lokalen <strong>SQLite-Datenbank</strong> gespeichert und &uuml;berleben Server-Neustarts und Abst&uuml;rze &mdash; ACID-Transaktionen, kein Datenverlust. Bis zu <strong>50 Scans</strong> im Verlauf (FIFO). Kein automatischer Upload, kein Cloud-Backup.</p>
+    <pre><code>data/scans.db    # SQLite-Datenbank, alle Scans (lokal, nicht im Git)
+data/config.json # Einstellungen (lokal, nicht im Git)</code></pre>
+  </section>
+
+  <!-- 11 -->
+  <section class="section" id="s11">
+    <h2 class="section-title"><span class="section-num">11</span> Datenschutz</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Was</th><th>Wie behandelt</th></tr></thead>
+      <tbody>
+        <tr><td>Hostname</td><td>SHA-256 gehasht &mdash; nie im Klartext gespeichert oder ubertragen</td></tr>
+        <tr><td>Software-Inventar</td><td>Bleibt lokal. Upload nur mit explizitem opt-in</td></tr>
+        <tr><td>CVE-Abfragen</td><td>Nur Produktname + Version an NVD &mdash; keine System-Infos</td></tr>
+        <tr><td>Netzwerkanalyse</td><td>Nur nach Zustimmung. Keine Paketinhalte, kein DPI</td></tr>
+        <tr><td>GeoIP</td><td>Nur offentliche IPs. Gecacht, kein wiederholter Upload</td></tr>
+        <tr><td>Private IPs</td><td>192.168.x.x, 10.x.x.x werden nie an GeoIP-Dienste gesendet</td></tr>
+        <tr><td>Process Events</td><td>Lokale Erfassung &mdash; keine Ubertragung</td></tr>
+        <tr><td>Hunt Findings</td><td>Lokal gespeichert &mdash; kein Upload</td></tr>
+        <tr><td>E-Mail-Check</td><td>Deaktiviert &mdash; wird nicht abgefragt</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout callout-ok">
+      <strong>Privacy by Design</strong>
+      Das Tool ist so gebaut, dass Privatsphare die Grundeinstellung ist &mdash; nicht eine Option.
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="section" id="s12">
+    <h2 class="section-title"><span class="section-num">12</span> Grenzen des Tools</h2>
+    <h3 class="subsection-title">Was es kann</h3>
+    <ul class="check-list yes">
+      <li>Bekannte CVEs fur installierte Software finden</li>
+      <li>Lokale Windows-Fehlkonfigurationen erkennen</li>
+      <li>Aktive Netzwerkverbindungen sichtbar machen</li>
+      <li>Mehrere unabhangige Signale zu einer Beweiskette korrelieren</li>
+      <li>Bei konvergierenden High-Confidence-Befunden einen begrundeten Verdacht auf Kompromittierung formulieren &mdash; mit expliziter Confidence-Angabe</li>
+      <li>Einen strukturierten Ausgangspunkt fur weitere Analyse liefern</li>
+    </ul>
+    <h3 class="subsection-title">Was es nicht kann</h3>
+    <ul class="check-list no">
+      <li>Unbekannte Malware erkennen &mdash; das Tool kennt nur was in der NVD steht</li>
+      <li>Zero-Day-Angriffe erkennen &mdash; CVEs mussen veroffentlicht sein</li>
+      <li>Absoluten forensischen Beweis fur eine Kompromittierung erbringen &mdash; keine gerichtsverwertbare Chain of Custody, kein Memory-Forensik, kein Kernel-Callstack. Mehrere konvergierende High-Confidence-Signale stutzen aber einen begrundeten Verdacht, der eine Untersuchung rechtfertigt.</li>
+      <li>Paketinhalte analysieren &mdash; kein Packet Capture, kein DPI</li>
+      <li>Bytes pro Verbindung messen &mdash; die OS-Verbindungstabelle (<code>GetExtendedTcpTable</code>&nbsp;/&nbsp;<code>/proc/net/tcp</code>) liefert Verbindungsstatus, nicht Traffic-Zahler. <code>bytes_sent</code>/<code>bytes_received</code> sind daher immer leer. Per-Flow-Bytes waren nur mit ETW, WFP oder Packet-Capture moglich &mdash; das wurde Admin-Rechte und einen Kernel-Treiber voraussetzen.</li>
+      <li>Als SIEM, EDR oder Antivirus dienen &mdash; kein Ersatz fur professionelle Sicherheitssoftware</li>
+      <li>Garantieren dass kein Angreifer aktiv ist &mdash; ein sauberer Scan schliesst aktive Angriffe nicht aus</li>
+      <li>Alte Scan-Daten nachtraglich anreichern &mdash; FQDN, GeoIP und Process Events werden beim Scan-Zeitpunkt erfasst; alte Scans haben diese Felder ggf. leer</li>
+      <li>Zeitplane geplanter Aufgaben anzeigen &mdash; Trigger (wann ein Task startet: taglich, bei Anmeldung, alle 5 Min) sind in S1 nicht erfasst. <code>Execute</code>, <code>Arguments</code>, <code>Author</code> und <code>TaskPath</code> sind vorhanden; Trigger folgen in einem spateren Update.</li>
+    </ul>
+    <div class="callout callout-danger">
+      <strong>Das Tool sagt nie</strong>
+      "Dein System ist infiziert" &nbsp;&middot;&nbsp; "Malware gefunden" &nbsp;&middot;&nbsp; "Dein System wurde gehackt"
+    </div>
+    <div class="callout callout-ok">
+      <strong>Das Tool sagt</strong>
+      "Dieser Prozessstart ist prufwurdig" &nbsp;&middot;&nbsp; "Diese CVE passt zu deiner Software-Version" &nbsp;&middot;&nbsp; "Diese Verbindung hat eine externe Ziel-IP &mdash; bitte prufen"
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="section" id="s13">
+    <h2 class="section-title"><span class="section-num">13</span> Troubleshooting</h2>
+
+    <h3 class="subsection-title">Kein Scan sichtbar &mdash; Dashboard leer</h3>
+    <p>Noch kein Scan gelaufen. Gehe zu <strong>Triage Run</strong> und starte einen Scan.</p>
+
+    <h3 class="subsection-title">Full Scan dauert sehr lange</h3>
+    <p>CVE-Scan schlagt NVD-API-Rate-Limits. Kostenlosen NVD API-Key holen und in den Settings eingeben: <code>http://127.0.0.1:5000/settings</code></p>
+
+    <h3 class="subsection-title">GeoIP zeigt "Unknown" fur viele IPs</h3>
+    <p>Private IPs (192.168.x.x, 10.x.x.x) werden nie aufgelost &mdash; das ist korrekt. Manche offentliche IPs sind in der GeoIP-Datenbank nicht bekannt.</p>
+
+    <h3 class="subsection-title">Manche Prozessfelder leer (SHA256, Signatur)</h3>
+    <p>SHA256 und Signatur werden nur fur Prozesse mit Network-Kontext gesammelt &mdash; das ist kein Fehler.</p>
+
+    <h3 class="subsection-title">N8/N10 findet nichts &mdash; obwohl ich neue Software installiert habe</h3>
+    <p>N8 und N10 beobachten nur Prozesse die <strong>wahrend des Scans</strong> gestartet wurden. Software die vor dem Scan schon lief erscheint nicht in Process Events.</p>
+
+    <h3 class="subsection-title">Admin-Rechte verbessern Datenqualitat</h3>
+    <p>Ohne Admin: manche Registry-Schlussel nicht lesbar, Hosts-Datei nicht lesbar, einige PowerShell-Checks schlagen fehl. Mit Admin: vollstandige Ergebnisse.</p>
+
+    <h3 class="subsection-title">ModuleNotFoundError</h3>
+    <pre><code>pip install requests psutil jinja2 flask</code></pre>
+
+    <h3 class="subsection-title">Hunt Events zeigen 0 Eintrage nach Security-Only Scan</h3>
+    <p>Network Flow Events und Process Events sind nur nach einem <strong>Full Scan</strong> vorhanden. Security-Only Scans erzeugen keine Netzwerkdaten und keinen Process-Snapshot.</p>
+
+    <h3 class="subsection-title">FQDN zeigt uberall &mdash;</h3>
+    <p>Das ist normal und kein Fehler. Mogliche Ursachen:</p>
+    <ul>
+      <li>Die Ziel-IP hat keinen PTR-Record (sehr haufig bei Cloud-/CDN-IPs wie AWS, Cloudflare, Azure)</li>
+      <li>Es handelt sich um private IPs (192.168.x.x, 10.x.x.x) &mdash; diese werden nie aufgelost</li>
+      <li>DNS hat beim Scan-Zeitpunkt nicht geantwortet</li>
+    </ul>
+    <p>FQDN wird nur beim Scan ermittelt, nicht nachtraglich. Ein neuer Full Scan kann neue FQDNs liefern.</p>
+
+    <h3 class="subsection-title">GeoIP zeigt Unknown oder kein Land</h3>
+    <p>Nicht jede offentliche IP ist in der GeoIP-Datenbank eingetragen. <code>Unknown</code> ist kein Fehler &mdash; es bedeutet keine Daten verfugbar. Private IPs werden grundsatzlich nicht aufgelost.</p>
+
+    <h3 class="subsection-title">Keine Process Events im Tab 3</h3>
+    <p>Process Events entstehen nur bei einem Full Scan mit aktivierter Netzwerkanalyse. Wenn der Scan sehr kurz dauert, konnen Between-Snapshot-Prozesse ausbleiben &mdash; es wurden wahrend des Scans keine neuen Prozesse gestartet.</p>
+
+    <h3 class="subsection-title">Keine Process-Network-Links sichtbar</h3>
+    <p>Process-Network-Links verbinden einen gestarteten Prozess mit einer Netzwerkverbindung. Wenn im Tab 3 Process Events leer sind oder keiner der gestarteten Prozesse eine Verbindung hatte, bleibt die Verknupfung leer &mdash; das ist korrekt.</p>
+
+    <h3 class="subsection-title">Browser zeigt alte Daten / alte Felder leer</h3>
+    <p>Wenn ein Scan vor einem Update gespeichert wurde, fehlen ihm neuere Felder (z.B. <code>destination_fqdn</code>). Losung: einen neuen Full Scan starten. Der neue Scan befullt alle aktuellen Felder.</p>
+
+    <h3 class="subsection-title">Virenschutz meldet das Tool</h3>
+    <p>Das Tool liest die Windows Registry und offnet Verbindungen zur NVD-API. Das Tool ist Open Source &mdash; du kannst den Quellcode selbst prufen. Ausnahmeregel im Antivirus fur den Ordner anlegen wenn gewunscht.</p>
+  </section>
+
+</main>
+</div>
+
+<script>
+// ScrollSpy
+const sections = document.querySelectorAll('.section[id]');
+const links    = document.querySelectorAll('.nav-link[href^="#"]');
+function updateActive() {
+  let current = '';
+  sections.forEach(function(sec) {
+    if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+  });
+  links.forEach(function(link) {
+    var href = link.getAttribute('href').slice(1);
+    link.classList.toggle('active', href === current);
+  });
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>
